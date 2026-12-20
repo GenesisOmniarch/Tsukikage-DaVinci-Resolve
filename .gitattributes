@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.wav binary
+*.setting text eol=lf
+*.srt text eol=lf

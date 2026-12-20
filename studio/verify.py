@@ -1,0 +1,95 @@
+from pathlib import Path
+from hashlib import sha256
+from collections import Counter
+import os,zipfile,json,re,math,struct
+root=Path(__file__).resolve().parents[1]
+p='Support/TSUKIKAGE/'
+name='TSUKIKAGE.drfx'
+import sys
+from privacy import check_container
+def digest(b):return sha256(b).hexdigest()
+def check(file):
+    with zipfile.ZipFile(file) as z:
+        assert z.testzip() is None
+        check_container(z)
+        keys=set(z.namelist())
+        assert len(keys)==len(z.infolist())==75
+        doc=json.loads(z.read(p+'Studio.json'))
+        assert doc['version']=='5.5.2' and (doc['native_titles'],doc['effects'],doc['transitions'],doc['tools'])==(43,8,2,10)
+        table=[line.split('\t') for line in z.read(p+'Index.tsv').decode('utf-8-sig').splitlines()[1:]]
+        assert len(table)==len({r[1] for r in table})==63
+        counts=Counter(r[2] for r in table)
+        assert counts=={'Titles':43,'Effects':8,'Transitions':2,'Support':10}
+        titles={k for k in keys if k.endswith('.setting')}
+        assert not any('背景・' in k for k in keys)
+        assert not any(Path(k).suffix.lower() in {'.png','.exr','.bmp','.svg','.gif','.jpg','.tga','.tiff','.mov','.mp4','.cube','.jpeg','.webp'} for k in keys)
+        assert set(doc['entries'])==titles==set(doc['paths'])=={r[3] for r in table if r[2]!='Support'}
+        assert all(doc['entries'][k]['name']==Path(k).stem for k in titles)
+        assert {k:digest(z.read(k)) for k in titles}==json.loads(z.read(p+'Reports/TitleHashes.json'))
+        assert len({r[0] for r in table})==63
+        expected={p+v for v in ('LICENSE.txt','Studio.json','Index.tsv','Reports/TitleHashes.json','Reports/Validation.json','README.txt','Demo/Pulse.wav','Demo/song.json','Demo/lyrics.srt')}
+        kit={'audio.py','batch.lua','fairlight.lua','markers.lua','moon.py','notes.py','place.lua','score.py','strokes.py','timeline.py'}
+        expected.update(p+'kit/'+v for v in kit|{'markers-console.txt','fairlight-console.txt','batch-console.txt'})
+        assert keys==titles|expected
+        from repository import source_files
+        source=source_files(root)
+        for v in kit:
+            assert source['studio/kit/'+v]==z.read(p+'kit/'+v)
+            if v.endswith('.lua') and v!='place.lua':
+                lines=source['studio/kit/'+v].decode('utf8').splitlines()
+                text=' '.join(a.strip() for a in lines if not a.strip().startswith('--'))
+                assert text.encode()==z.read(p+'kit/'+v[:-4]+'-console.txt')
+        for v in ('Pulse.wav','song.json','lyrics.srt'):
+            assert source['demo/'+v]==z.read(p+'Demo/'+v)
+        assert source['studio/guide.md']==z.read(p+'README.txt')
+        assert source['LICENSE']==z.read(p+'LICENSE.txt')
+        assert source['LICENSE'].startswith(b'MIT License') and doc['version'].encode() in source['studio/guide.md']
+        credits=z.read('Edit/Titles/月影/クレジットと終了画面.setting').decode()
+        assert credits.count(r'歌唱　Ａ\n作詞　Ｂ\n作曲　Ｃ\n映像　Ｄ')==2
+        for k in titles:
+            s=z.read(k).decode()
+            assert re.search(r'\b(Loader|Saver|MediaIn|MediaOut|FileLUT|OFX|Fuse\.) *\{',s) is None
+            assert not re.search(r'(?:[A-Z]:[/\\]|\.cube|\.png|\.wav|\.exe|\.py\b|io\.open|dofile\(|os\.execute|https?://)',s)
+            if 'Source = "ShowRuby"' in s:
+                assert 'ShowKana = Input { Value = 0,' in s
+                assert ('ShowRuby = Input { Value = '+('1' if Path(k).stem=='基本・歌詞と読み' else '0')+',') in s
+                assert 'SourceOp = "InkRuby", Source = "TopLeftRed"' in s
+                for key,val in zip(('TopLeftRed','TopLeftGreen','TopLeftBlue'),(1,.84,.28)):
+                    assert re.search(f'InkRuby = Background .*?{key} = Input '+r'\{ Value = '+str(val)+',',s,re.S)
+        report=json.loads(z.read(p+'Reports/Validation.json'))
+        assert set(report)=={Path(k).stem for k in titles}
+        print('CRC and contents OK',len(keys),counts,'Lua',sum(report.values()))
+        assert sum(report.values())==964656
+    # All atlas indices must survive float16 quantization. Check order across row boundaries.
+    count=0
+    for cols in (28,55,56,112,192):
+        rows=math.floor(cols*9/16+.5)
+        for q in range(1,33):
+            for shift in (0,5,31):
+                for row in (0,rows//2,rows-1):
+                    for col in (0,1,cols//2,cols-1):
+                        n=(row*cols+col+shift)%q
+                        x=(col+.5)/cols
+                        y=1-(row+.5)/rows
+                        i4=math.floor(x*cols)+(rows-1-math.floor(y*rows))*cols+shift
+                        alpha=struct.unpack('e',struct.pack('e',(i4-math.floor(i4/q)*q+.5)/32))[0]
+                        assert math.floor(alpha*32)==n
+                        assert 0<((n%8)+.5)/8<1 and 0<(3-n//8+.5)/4<1
+                        count+=1
+    print('Atlas',count,'OK')
+
+if __name__=='__main__':
+    if not __debug__: raise SystemExit('Run without optimization')
+    path=Path(sys.argv[1]) if len(sys.argv)>1 else root/'work/TSUKIKAGE.drfx'
+    check(path)
+    if any((path.parent/doc).exists() for doc in ('ASSETS.md','AGENTS.md')):
+        from privacy import check_docs
+        check_docs(path.parent)
+        ledger=(path.parent/'ASSETS.md').read_text('utf8')
+        assert digest(path.read_bytes()) in ledger and '全63件' in ledger and 'MIT' in ledger
+        with zipfile.ZipFile(path) as z:
+            assert json.loads(z.read(p+'Studio.json'))['version'] in ledger
+            for row in z.read(p+'Index.tsv').decode('utf-8-sig').splitlines()[1:]:
+                assert ledger.count('| '+row.split('\t')[1]+' |')==1
+        print('Ledger and production rules OK')
+    print('SHA-256',digest(path.read_bytes()))

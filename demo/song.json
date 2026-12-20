@@ -1,0 +1,232 @@
+{
+  "title": "星をひとつ",
+  "audio": "Pulse.wav",
+  "fps": 30,
+  "bpm": 120,
+  "rows": [
+    {
+      "id": "line-01",
+      "original": "星をひとつ",
+      "reading": "ほしをひとつ",
+      "ruby": "1:1:ほし",
+      "parents": [
+        1,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "section": "intro",
+      "singer": "A",
+      "start": 0,
+      "frames": 90,
+      "starts": [
+        3,
+        16,
+        30,
+        44,
+        57,
+        71
+      ],
+      "vertical": false
+    },
+    {
+      "id": "line-02",
+      "original": "君に返す",
+      "reading": "きみにかえす",
+      "ruby": "1:1:きみ;3:1:かえ",
+      "parents": [
+        1,
+        1,
+        2,
+        3,
+        3,
+        4
+      ],
+      "section": "verse",
+      "singer": "B",
+      "start": 90,
+      "frames": 90,
+      "starts": [
+        3,
+        16,
+        30,
+        44,
+        57,
+        71
+      ],
+      "vertical": true
+    },
+    {
+      "id": "line-03",
+      "original": "声の向こう",
+      "reading": "こえのむこう",
+      "ruby": "1:1:こえ;3:1:む",
+      "parents": [
+        1,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "section": "bridge",
+      "singer": "A",
+      "start": 180,
+      "frames": 90,
+      "starts": [
+        3,
+        16,
+        30,
+        44,
+        57,
+        71
+      ],
+      "vertical": false
+    },
+    {
+      "id": "line-04",
+      "original": "月をほどいて",
+      "reading": "つきをほどいて",
+      "ruby": "1:1:つき",
+      "parents": [
+        1,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "section": "chorus",
+      "singer": "A",
+      "start": 270,
+      "frames": 90,
+      "starts": [
+        3,
+        14,
+        26,
+        38,
+        49,
+        61,
+        73
+      ],
+      "vertical": false
+    },
+    {
+      "id": "line-05",
+      "original": "今日、君を待った。",
+      "reading": "きょうきみをまった",
+      "ruby": "1:2:きょう;4:1:きみ;6:1:ま",
+      "parents": [
+        1,
+        1,
+        4,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "section": "verse",
+      "singer": "B",
+      "start": 360,
+      "frames": 90,
+      "starts": [
+        3,
+        13,
+        23,
+        33,
+        44,
+        54,
+        64,
+        74
+      ],
+      "vertical": true
+    },
+    {
+      "id": "line-06",
+      "original": "雨の記憶",
+      "reading": "あめのきおく",
+      "ruby": "1:1:あめ;3:2:きおく",
+      "parents": [
+        1,
+        1,
+        2,
+        3,
+        4,
+        4
+      ],
+      "section": "break",
+      "singer": "B",
+      "start": 450,
+      "frames": 90,
+      "starts": [
+        3,
+        16,
+        30,
+        44,
+        57,
+        71
+      ],
+      "vertical": false
+    },
+    {
+      "id": "line-07",
+      "original": "月をほどいて",
+      "reading": "つきをほどいて",
+      "ruby": "1:1:つき",
+      "parents": [
+        1,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "section": "chorus",
+      "singer": "A",
+      "start": 540,
+      "frames": 90,
+      "starts": [
+        3,
+        14,
+        26,
+        38,
+        49,
+        61,
+        73
+      ],
+      "vertical": true
+    },
+    {
+      "id": "line-08",
+      "original": "空へ帰る",
+      "reading": "そらへかえる",
+      "ruby": "1:1:そら;3:1:かえ",
+      "parents": [
+        1,
+        1,
+        2,
+        3,
+        3,
+        4
+      ],
+      "section": "outro",
+      "singer": "B",
+      "start": 630,
+      "frames": 90,
+      "starts": [
+        3,
+        16,
+        30,
+        44,
+        57,
+        71
+      ],
+      "vertical": false
+    }
+  ]
+}
