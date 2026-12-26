@@ -62,7 +62,7 @@ def droplets():
 
 def behind():
     g=motion('Z10')
-    tint(g,'InkBase',(.89,.876,.806));g.default('Font','Yu Gothic');g.default('Style','Bold')
+    tint(g,'InkBase',WHITE);g.default('Font','Yu Gothic');g.default('Style','Bold')
     g.num('Behind','前景を避けて文字を表示',0,0,1,True)
     g.num('SubjectX','前景の中心 X',.5,0,1)
     g.num('SubjectY','前景の中心 Y',.5,0,1)
@@ -87,13 +87,13 @@ def near():
     g.num('PX','反応点 X',.5,0,1);g.num('PY','反応点 Y',.5,0,1)
     g.num('Radius','反応半径',.21,.025,1)
     g.num('Lift','持ち上げ',.035,-.12,.12);g.num('Enlarge','拡大率',.27,0,1)
-    g.palette('Touch','近接色',WHITE)
+    g.palette('Touch','近接色',GREEN)
     for i in range(1,13):
         op='Letter'+str(i)
-        p=clock+strings+f"""local i={i} local a={{}} for c in TKPen.Original.Value:gmatch(pat) do if not(v and #a>0 and c:match('[a-zA-Z0-9]') and a[#a]:match('^[a-zA-Z0-9]+$')) then a[#a+1]=c end end local n=math.min(12,#a) local d=(i-(n+1)*.5)*math.min(v and 149 or 180,(v and 800 or 1480)/math.max(1,n))*V.SpaceRatio local x=V.OffsetX+(v and 1026 or 960+d)/1920 local y=1+V.OffsetY-(v and 540+d or 500)/1080 local px,py=V.PX,V.PY if V.Scan>0 then px=V.OffsetX+(v and .534 or -.08+1.16*t) py=V.OffsetY+(v and 1.08-t*1.16 or .537) end local w=smooth(1-math.sqrt((x-px)^2+((y-py)*.5625)^2)/V.Radius)*m """
+        p=clock+strings+f"""local i={i} local a={{}} for c in TKPen.Original.Value:gmatch(pat) do if not(v and #a>0 and c:match('[a-zA-Z0-9]') and a[#a]:match('^[a-zA-Z0-9]+$')) then a[#a+1]=c end end local n=math.min(12,#a) local d=(i-(n+1)*.5)*math.min(v and 149 or 180,(v and 800 or 1480)/math.max(1,n))*V.SpaceRatio local x=V.OffsetX+(v and 1026 or 960+d)/1920 local y=1+V.OffsetY-(v and 540+d or 500)/1080 local px,py=V.PX,V.PY if V.Scan>0 then px=V.OffsetX+(v and .534 or -.08+1.16*t) py=V.OffsetY+(v and 1.25-t*1.5 or .537) end local w=smooth(1-math.sqrt((x-px)^2+((y-py)*.5625)^2)/V.Radius)*m """
         g.set(op,Center=g.get(op,'Center').replace('return Point(x/1920','do local lift=0 do '+p+'lift=V.Lift*w*(V.ShowRuby>0 and .12 or 1) end if v then x=x+1080*lift else y=y-1080*lift end end return Point(x/1920'),
             Size=g.get(op,'Size').replace('return math.max(.0001,em',p+'return math.max(.0001,em*(1+w*V.Enlarge*(V.ShowRuby>0 and .36 or 1))'),
-            **channels([lua(p,'(1-sat(w))*'+x+'+sat(w)*'+y) for x,y in zip(rgb('TKPen'),rgb('Touch'))]))
+            **channels([lua(p+'local weight=sat(w/.96) ','(1-weight)*'+x+'+weight*'+y) for x,y in zip(rgb('TKPen'),rgb('Touch'))]))
     return g
 
 def gloss():
@@ -118,7 +118,6 @@ def board():
     g.num('Lamp','残光の強さ',.28)
     g.default('Transparent',0,'TKVoice')
     g.default('Font','Yu Gothic');g.default('Style','Bold')
-    tint(g,'InkBase',(.024,.033,.05))
     g.set('MixEcho',Background=link('EmptyBase'))
     p=clock+'local a=(.5-t)*1.58*m*V.ScrollLED '
     g.end='MixLetter12'
@@ -135,7 +134,6 @@ def board():
 
 def poster():
     g=screen('K04')
-    tint(g,'InkBase',(.044,.073,.123))
     g.num('Poster','全文ポスター（静止）',0,0,1,True)
     g.num('Cols','段数',2,1,4,True)
     g.num('Tracking','ポスター文字倍率',1,.4,1.35)

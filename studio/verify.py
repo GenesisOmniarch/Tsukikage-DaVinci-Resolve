@@ -13,12 +13,21 @@ def check_colors(text):
     swatches={'TKPen','TKVoice','InkRead','InkRuby','InkB','InkCheck','InkTrailText',
               'ReplyText','Touch','PartText','Ivory','Brass','ASCIIInk'}
     if 'Echo' in nodes:swatches.add('InkEcho')
+    # Only the dedicated highlight and proximity swatches can change the white fill.
+    active={'Touch'}
+    if 'Main01' in nodes or 'Sweep1' in nodes:active.add('TKVoice')
+    def initial(key,channel):
+        return int(channel=='Green') if key in active else 1
     # Check both the internal tool and the exposed reset value in the Inspector.
+    if 'Main01' in nodes:
+        assert 'Source = "Emphasis", Name = "親字の強調", Default = 1,' in text
+        assert 'Emphasis = Input { Value = 1,' in nodes['TKVoice']
+        assert re.search(r'Emphasis = \{ [^\n]+ INP_Default = 1,',nodes['TKVoice'])
     for key in swatches.intersection(nodes):
         for channel in ('Red','Green','Blue'):
             field=channel+'1' if key in ('TKPen','TKVoice') else 'TopLeft'+channel
             value=re.search(r'^          '+field+r' = Input \{ Value = ([\d.]+),',nodes[key],re.M)
-            assert value and float(value[1])==1,(key,field)
+            assert value and float(value[1])==initial(key,channel),(key,field)
     colors=re.findall(r'InstanceInput \{ SourceOp = "(\w+)", Source = "((?:TopLeft)?(?:Red|Green|Blue)1?)", ([^\n]+)',text)
     by_input={}
     for key,field,description in colors:
@@ -29,13 +38,26 @@ def check_colors(text):
     for key,fields in by_input.items():
         expected=['Red1','Green1','Blue1'] if key in ('TKPen','TKVoice') else ['TopLeftRed','TopLeftGreen','TopLeftBlue']
         assert sorted(fields)==sorted(expected),(key,fields)
+    # Include non-exposed colors such as the individual shadow layers.
+    black={'InkEdge','InkOuter','InkGuard','ChatEdge','PaperEdge','FrameEdge','BackShade','Night',
+           'ASCIIPaper','CardStock'}
+    green={'InkArt','InkHorizon','InkGuide','InkDecor','DriftInk','MarkInk','Elapsed','PartInk','Touch','Verso'}
+    if 'Echo' not in nodes:green.add('InkEcho')
     for key,body in nodes.items():
+        values=dict(re.findall(r'^          (\w+) = Input \{ Value = ([-\d.]+),',body,re.M))
+        for red in values:
+            if not re.fullmatch(r'(?:TopLeft)?Red[1-8]?',red):continue
+            rgb=tuple(float(values[red.replace('Red',c)]) for c in ('Red','Green','Blue'))
+            assert rgb in ((0,0,0),(1,1,1),(0,1,0)),(key,red,rgb)
+            if key in black or (key.startswith('Main') and red in ('Red4','Red5','Red6','Red7','Red8')):
+                assert rgb==(0,0,0),(key,red,rgb)
+            if key in green:assert rgb==(0,1,0),(key,red,rgb)
         if not body.startswith('TextPlus '):continue
         for channel in ('Red1','Green1','Blue1'):
             field=re.search(r'^          '+channel+r' = Input \{ (.*?), \},',body,re.M)
             assert field is not None,(key,channel)
             if field[1].startswith('Value = '):
-                assert float(field[1][8:])==1,(key,channel)
+                assert float(field[1][8:])==initial(key,channel[:-1]),(key,channel)
     count=sum(body.startswith('TextPlus ') for body in nodes.values())
     assert count==text.count(' = TextPlus {')
     return count,len(by_input)
@@ -91,12 +113,12 @@ def check(file):
                 assert 'ShowKana = Input { Value = 0,' in s
                 assert ('ShowRuby = Input { Value = '+('1' if Path(k).stem=='基本・歌詞と読み' else '0')+',') in s
                 assert 'SourceOp = "InkRuby", Source = "TopLeftRed"' in s
-        assert (node_count,color_count)==(1133,250),(node_count,color_count)
+        assert (node_count,color_count)==(1133,252),(node_count,color_count)
         print('Text+ nodes',node_count,'Inspector color groups',color_count)
         report=json.loads(z.read(p+'Reports/Validation.json'))
         assert set(report)=={Path(k).stem for k in titles}
         print('CRC and contents OK',len(keys),counts,'Lua',sum(report.values()))
-        assert sum(report.values())==968976
+        assert sum(report.values())==978696
     # All atlas indices must survive float16 quantization. Check order across row boundaries.
     count=0
     for cols in (28,55,56,112,192):

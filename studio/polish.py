@@ -19,11 +19,11 @@ def text_edges(g,basic,follow):
         edge='InkEdge'
         enabled='TKVoice.EdgesCount>0 and TKVoice.EdgeSize>0 and 1 or 0'
     else:
-        g.palette('InkGuard','読みやすさ・縁の色',(.025,.039,.085))
+        g.palette('InkGuard','読みやすさ・縁の色',BLACK)
         edge='InkGuard'
         enabled='TKVoice.EdgeSize>0 and 1 or 0'
     g.num('EdgeSize','縁の太さ（0でなし）',.046,0,.115)
-    g.num('EdgeTone','縁の不透明度',.87,0,1)
+    g.num('EdgeTone','縁の不透明度',1,0,1)
     for op in list(g.nodes):
         body=re.fullmatch('Main[0-9]+|(?:Fill)?Letter[0-9]+',op)
         small=re.fullmatch('Kana[0-9]+|(?:Small)?(?:Ruby[0-9]+|Reading)|NoteRow|PreviewRow',op)
@@ -103,13 +103,13 @@ def clean_readings(g,legacy):
 # Earlier graphs shared one color input between the type and the decoration.
 # Leave the original text inputs in place and append controls for the artwork.
 accents={
-    '一字ずつ': ('会話窓の枠色',LAVENDER),
-    'スクロール歌詞一覧': ('罫線・再生バーの色',(.64,.826,.913)),
-    'かな入力と変換': ('下線の色',LAVENDER),
-    '立体押し出し': ('側面の色',LAVENDER),
-    '光の帯': ('反射の色',LAVENDER),
-    'ネオン点灯': ('発光する縁の色',LAVENDER),
-    '二段階リリックモーション': ('輪郭の残像色',LAVENDER),
+    '一字ずつ': ('会話窓の枠色',GREEN),
+    'スクロール歌詞一覧': ('罫線・再生バーの色',GREEN),
+    'かな入力と変換': ('下線の色',GREEN),
+    '立体押し出し': ('側面の色',GREEN),
+    '光の帯': ('反射の色',GREEN),
+    'ネオン点灯': ('発光する縁の色',GREEN),
+    '二段階リリックモーション': ('輪郭の残像色',GREEN),
 }
 
 def split_accents(g,name):
@@ -130,9 +130,9 @@ def split_accents(g,name):
                 body=body.replace('InkEcho.','InkDecor.')
             g.nodes[op]=body
     if name in ('音程ガイド','周波数バーと波形'):
-        # The timeline guides have no letters. Keep their warm line color.
-        g.add('LineInk','Background',**shape,**channels(CREAM,'','TopLeft'))
-        for ch,value in zip(('Red','Green','Blue'),CREAM):
+        # The timeline guides have no letters. Keep their white line color independent of note accents.
+        g.add('LineInk','Background',**shape,**channels(WHITE,'','TopLeft'))
+        for ch,value in zip(('Red','Green','Blue'),WHITE):
             old=f'SourceOp = "TKPen", Source = "{ch}1"'
             new=f'SourceOp = "LineInk", Source = "TopLeft{ch}"'
             g.controls=[line.replace(old,new) for line in g.controls]
@@ -154,6 +154,9 @@ def split_accents(g,name):
         }.get(name,'副題・残像の色'))
 
 def improve(g,name):
+    if name=='近接反応':
+        text_edges(g,False,False)
+        return g
     if name not in affected:return g
     if name=='基本・歌詞と読み':primary(g)
     else:

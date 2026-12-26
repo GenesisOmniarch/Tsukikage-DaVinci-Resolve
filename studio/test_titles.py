@@ -129,9 +129,41 @@ palettes={
 }
 
 
+active_tests=init+"""
+-- Check the actual default animation before replacing any swatches.
+for v=0,1 do
+ V.Vertical=v V.ShowKana=1 V.ShowRuby=1
+ frame(72,30)
+ color(E.TKPen,1,1,1)
+ local edge=E.InkEdge or E.InkGuard
+ close(edge.TopLeftRed,0) close(edge.TopLeftGreen,0) close(edge.TopLeftBlue,0)
+ if E.Main01 then
+  close(V.Emphasis,1)
+  color(E.Main01,1,1,1) color(E.Main03,0,1,0)
+  color(E.Kana04,0,1,0) color(E.Ruby11,1,1,1)
+  frame(72,57) color(E.Main03,1,1,1) color(E.Main05,0,1,0)
+ elseif E.Sweep1 then
+  color(E.Letter3,0,1,0) color(E.Letter4,1,1,1)
+  V.Words=2 E.TKPen.Cues={Value='0 24 48'}
+  frame(72,32) color(E.Letter1,1,1,1) color(E.Letter3,0,1,0)
+  frame(72,57) color(E.Letter3,1,1,1) color(E.Letter5,0,1,0)
+  V.Words=0
+ elseif E.Touch then
+  frame(72,0) color(E.Letter1,1,1,1)
+  frame(72,32) color(E.Letter3,0,1,0) color(E.Letter6,1,1,1)
+  frame(72,71) color(E.Letter1,1,1,1) color(E.Letter3,1,1,1) color(E.Letter6,1,1,1)
+ else
+  error('Missing animation')
+ end
+end
+return tostring(checked)
+"""
+
+
 def run_tests(bundle):
     with zipfile.ZipFile(bundle) as src:
         cases=[('Titles',name,tests) for name in affected]
+        cases.extend(('Titles',name,active_tests) for name in ('基本・歌詞と読み','追い色','近接反応'))
         for category,names in palettes.items():
             cases.extend((category,name,palette_tests) for name in names)
         n=0
@@ -142,7 +174,7 @@ def run_tests(bundle):
             print(name,v)
             n+=int(v)
         print('Assertions',n)
-    assert n==11430
+    assert n==11576
 
 
 if __name__=='__main__':

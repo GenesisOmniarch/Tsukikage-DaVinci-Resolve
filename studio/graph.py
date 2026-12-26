@@ -4,9 +4,8 @@ from pathlib import Path
 root=Path(__file__).resolve().parents[1]
 base=Path(__file__).resolve().parent/'base'
 WHITE=(1,1,1)
-# Decorative swatches are independent of the initial text fill.
-LAVENDER=(.78824,.69804,.98824)
-CREAM=(1,.96471,.91765)
+BLACK=(0,0,0)
+GREEN=(0,1,0)  # Active text and accents (#00FF00).
 def q(x):return json.dumps(x,ensure_ascii=False)
 def link(op,port='Output'):return (op,port)
 def expr(v):
@@ -33,7 +32,7 @@ class Graph:
         self.id=200;self.cat='Titles'
         if light:
             # In a minimal graph InkEcho has no subtitle layers, only accents.
-            for channel,value in zip(('Red','Green','Blue'),LAVENDER):
+            for channel,value in zip(('Red','Green','Blue'),GREEN):
                 self.default('TopLeft'+channel,value,'InkEcho')
             self.nodes={k:v for k,v in self.nodes.items() if k in ['TKPen','TKVoice','InkBase','InkRead','InkRuby','InkEcho','TKNight','EmptyBase','MixBase']}
             self.end='MixBase'

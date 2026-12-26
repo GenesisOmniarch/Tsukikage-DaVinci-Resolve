@@ -4,11 +4,11 @@ def manga():
     g=Graph(light=True)
     g.default('Original','まぶたを閉じて\n君を探した\n夜が明ける。')
     g.default('Vertical',1,'TKVoice')
-    tint(g,'InkBase',(.99,.967,.91));tint(g,'InkEcho',(.91,.234,.143))
+    tint(g,'InkBase',WHITE);tint(g,'InkEcho',GREEN)
     g.num('Gutter','枠線の太さ',.008,.002,.016)
     g.num('Caption','セリフ枠を表示',1,0,1,True)
     g.num('Turn','順に開く',1,0,1,True)
-    g.palette('FrameEdge','枠と文字の縁',(.045,.04,.063))
+    g.palette('FrameEdge','枠と文字の縁',BLACK)
     # Transparent windows for V1. Tokyo-style right to left reading order.
     boxes=[(.761,.5,.416,.91),(.282,.733,.47,.444),(.282,.267,.47,.444)]
     for j,(x,y,w,h) in enumerate(boxes):
@@ -59,7 +59,7 @@ def ensemble():
     g.num('ShadowLevel','待機時の明るさ',.48,.1,1)
     g.num('LabelOn','パートを表示',1,0,1,True)
     g.text('Role','パート名','VOCAL',1)
-    g.palette('PartInk','パートの線の色',(.97,.74,.33))
+    g.palette('PartInk','パートの線の色',GREEN)
     g.palette('PartText','パート名の色',WHITE)
     p=clock+'local w=1/V.Count local x=(math.min(V.Seat,V.Count)-.5)*w local a=(V.Solo==0 or V.Solo==V.Seat) and 1 or 0 '
     g.set('InA',Center=lua(p,pt('x+V.Pan','.5+V.Rise')),Size='TKVoice.PortraitScale')
@@ -82,9 +82,9 @@ def photos():
     g.num('PhotoX','位置 X',.5,0,1)
     g.num('PhotoY','位置 Y',.5,0,1)
     g.num('DriftPhoto','浮き上がり',.019,0,.12)
-    g.palette('Stock','台紙の色',(.99,.964,.88))
+    g.palette('Stock','台紙の色',WHITE)
     g.end='EmptyBase'
-    decor(g,'BackShade',.505,.477,'0.87+TKVoice.FrameWidth*2','.856+TKVoice.FrameWidth*3.5556',(.02,.014,.04),.54,SoftEdge=.016)
+    decor(g,'BackShade',.505,.477,'0.87+TKVoice.FrameWidth*2','.856+TKVoice.FrameWidth*3.5556',BLACK,.54,SoftEdge=.016)
     decor(g,'Mount',.5,.487,'0.87+TKVoice.FrameWidth*2','.856+TKVoice.FrameWidth*3.5556','Stock')
     m=g.mask('Window',.5,.5,.87,.83)
     sheet=g.mix('InA',1,m)
@@ -122,7 +122,7 @@ def ascii_ink():
     g.num('Strength','文字絵の濃さ',1)
     g.num('Negative','明暗を反転',0,0,1,True)
     g.palette('ASCIIInk','文字色',WHITE)
-    g.palette('ASCIIPaper','紙色',(.025,.065,.094))
+    g.palette('ASCIIPaper','紙色',BLACK)
     # Build a glyph atlas entirely from Text+. Every pixel samples the glyph selected by cell luminance.
     g.end='EmptyBase'
     for k,ch in enumerate(' .:-=+*#%@'):

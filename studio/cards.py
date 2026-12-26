@@ -8,9 +8,9 @@ def cards():
     g.num('SpacingF','順送りの長さ（尺に対する割合）',.42,0,.53)
     g.num('CardScale','札の大きさ',.90,.6,1.1)
     g.num('Backing','札を表示',1,0,1,True)
-    g.palette('CardStock','札の表',(.103,.214,.31))
-    g.palette('Verso','札の裏',(.818,.552,.278))
-    g.palette('Spine','裏の箔線',(.99,.879,.62))
+    g.palette('CardStock','札の表',BLACK)
+    g.palette('Verso','札の裏',GREEN)
+    g.palette('Spine','裏の箔線',WHITE)
     # Independent hinges. Define the plate centres from the baseline, not the offset for small kana.
     for i in range(1,13):
         op='Letter'+str(i)

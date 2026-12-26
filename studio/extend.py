@@ -9,7 +9,7 @@ def basic():
     g.num('LineMode','行配置　0一行 1交互 2先読み',0,0,2,True)
     g.num('BX','Bの左右',0,-.45,.45);g.num('BY','Bの上下',0,-.45,.45)
     g.palette('InkB','パートB',WHITE)
-    g.palette('InkEdge','内縁',(.07,.08,.17));g.palette('InkOuter','外縁',(.92,.64,.44))
+    g.palette('InkEdge','内縁',BLACK);g.palette('InkOuter','外縁',BLACK)
     g.num('EdgesCount','縁の数',0,0,2,True);g.num('Shade','影　0切 1通常 2長い影',0,0,2,True)
     g.num('Canvas','画面比　0自動 1縦長 2正方形',0,0,2,True);g.num('Safe','SNS安全領域を表示',0,0,1,True)
     ar='(TKPen.Width/math.max(1,TKPen.Height))'
@@ -27,7 +27,7 @@ def basic():
                     g.set(op,**{k:g.get(op,k).replace('TKPen.'+k,f'({b} and {col} or TKPen.{k})')})
                 g.set(op,**outline('InkEdge',.035,2,'TKVoice.EdgesCount>0 and 1 or 0'),**outline('InkOuter',.077,3,'TKVoice.EdgesCount>1 and 1 or 0'))
                 for a in range(4,9):
-                    g.set(op,**{'Enabled'+str(a):'TKVoice.Shade>='+('1' if a==4 else '2')+' and 1 or 0','ElementShape'+str(a):0,'Offset'+str(a):pt((a-3)*.032,(3-a)*.038),'Alpha'+str(a):.65,**channels((.012,.02,.055),str(a))})
+                    g.set(op,**{'Enabled'+str(a):'TKVoice.Shade>='+('1' if a==4 else '2')+' and 1 or 0','ElementShape'+str(a):0,'Offset'+str(a):pt((a-3)*.032,(3-a)*.038),'Alpha'+str(a):.65,**channels(BLACK,str(a))})
     pre=rows.replace('*V.Tempo','')+f"local Q1={{f,j}} local x=.5+V.OffsetX+{dx} local y=.5+V.OffsetY+{dy} local a=V.NoteMode local p=split((a==1 and TKPen.Trans.Value or a==2 and TKPen.Roman.Value or TKPen.Chords.Value))[j] or '' if a>=4 then p=string.rep(a==4 and '・' or '―',math.min(12,#chars(s))) end local h=a>=3 and .19 or -.25 "
     g.mix(g.label('NoteRow',lua(pre,"Text(vt(p))"),lua(pre,"math.min(a>=4 and .065 or .031,(v and .4 or .75)/math.max(1,#chars(p)))"),lua(pre,pt('x+(v and h*.67 or 0)','y+(v and 0 or h)')),'InkRead'),'TKVoice.NoteMode>0 and 1 or 0')
     g.mix(g.label('PreviewRow',lua(pre,"Text(vt(L[j+1] or ''))"),lua(pre,"math.min(.036,(v and .42 or .77)/math.max(1,#chars(L[j+1] or '')))"),lua(pre,pt('x-(v and .23 or 0)','y-(v and 0 or .34)'))), 'TKVoice.LineMode==2 and .39 or 0')

@@ -91,6 +91,19 @@ local function white(name,field)
  local value=E[name][field]
  assert(type(value)=='number' and math.abs(value-1)<1e-8,name..'.'..field..' is not white')
 end
+-- The three color animations interpolate only between white and green.
+local function fill(id)
+ local t=E[id]
+ local basic=E.Main01 and (id=='TKVoice' or id:match('^Main%d+$') or id:match('^Kana%d+$'))
+ local follow=E.Sweep1 and (id=='TKVoice' or id:match('^Letter%d+$') or id:match('^FillLetter%d+$'))
+ local near=E.Touch and id:match('^Letter%d+$')
+ if basic or follow or near then
+  assert(math.abs(t.Green1-1)<1e-8 and t.Red1>=-1e-8 and t.Red1<=1+1e-8,id..' highlight range')
+  assert(math.abs(t.Red1-t.Blue1)<1e-8,id..' highlight hue')
+ else
+  white(id,'Red1') white(id,'Green1') white(id,'Blue1')
+ end
+end
 for trial=0,7 do
  V.Vertical=trial%2
  if trial>=2 then
@@ -113,9 +126,7 @@ for trial=0,7 do
  for _,time in ipairs({0,1,11,26,54,85,119,148,149}) do
   E.time=time cache={}
   for _,a in ipairs(todo) do local z=E[a[1]][a[2]] end
-  for _,id in ipairs(typeNodes) do
-   white(id,'Red1') white(id,'Green1') white(id,'Blue1')
-  end
+  for _,id in ipairs(typeNodes) do fill(id) end
   if E.InkStroke1 then
    white('InkStroke1','TopLeftRed') white('InkStroke1','TopLeftGreen') white('InkStroke1','TopLeftBlue')
   end

@@ -15,8 +15,8 @@ def motion(key):
     if key=='N09':g.num('Step','揺れの間隔（F）',4,2,24,True)
     if key=='N07':g.num('CurveHeight','曲線の高さ',.14,0,.28)
     if key=='Z01':
-        g.palette('InkPaper','紙片の色',(.93,.82,.64))
-        g.palette('PaperEdge','文字の縁',(.14,.09,.17))
+        g.palette('InkPaper','紙片の色',WHITE)
+        g.palette('PaperEdge','文字の縁',BLACK)
     if key in ('N02','N07','N08','N09','O04','Z01'):
         previous='MixEcho'
         for i in range(1,13):
@@ -106,7 +106,11 @@ def motion(key):
             pre=clock+'local a=V.GlitchMode local r=m*(a==3 and 1 or math.max(a~=2 and 1-smooth(t*4) or 0,a~=1 and 1-smooth((1-t)*4) or 0)) local j=math.floor(f/V.Grain) '
             g.fx('RedDrift','Transform',Center=lua(pre,pt('.5+r*.009*sin(j*57+1)','.5')))
             g.end=src;blue=g.fx('BlueDrift','Transform',Center=lua(pre,pt('.5-r*.009*sin(j*57+1)','.5')))
-            g.end='RedDrift';g.pixel('Split',['r1','g2','b2','max(a1,a2)'],second=blue)
+            # Keep the core white. Only the displaced part receives the accent.
+            g.palette('DriftInk','色ずれの色',GREEN)
+            g.end='RedDrift'
+            fringe=[f'{c}1+max(0,a2-a1)*n{i}' for i,c in enumerate('rgb',1)]
+            g.pixel('Split',fringe+['max(a1,a2)'],rgb('DriftInk'),second=blue)
             split=g.end
             for i in range(4):
                 mask=g.mask('Tear'+str(i),.5,.5,1.4,.023+i*.007)

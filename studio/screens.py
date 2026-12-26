@@ -57,9 +57,9 @@ def screen(key):
         g.text('LineStarts','行の開始（F）')
         g.default('Original','今、どこ？\n駅のそば\n月が出てる\n会いに行くよ')
     if key=='O02':
-        g.palette('InkBubble','相手の吹き出し',(.12,.22,.35))
+        g.palette('InkBubble','相手の吹き出し',WHITE)
         g.palette('ReplyText','自分の文字色',WHITE)
-        g.palette('ChatEdge','文字の縁',(.035,.052,.105))
+        g.palette('ChatEdge','文字の縁',BLACK)
         g.rename_color('TKPen','相手の文字色')
         g.rename_color('InkEcho','自分の吹き出し')
         for i in range(5):
