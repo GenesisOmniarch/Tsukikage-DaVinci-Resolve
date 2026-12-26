@@ -14,7 +14,9 @@ def motion(key):
     if key=='N08':g.num('Seed','散開の種',23,1,999,True);g.num('Trail','輪郭の残像',.52)
     if key=='N09':g.num('Step','揺れの間隔（F）',4,2,24,True)
     if key=='N07':g.num('CurveHeight','曲線の高さ',.14,0,.28)
-    if key=='Z01':g.palette('InkPaper','紙片の色',(.93,.82,.64));g.default('Red1',.14);g.default('Green1',.09);g.default('Blue1',.17)
+    if key=='Z01':
+        g.palette('InkPaper','紙片の色',(.93,.82,.64))
+        g.palette('PaperEdge','文字の縁',(.14,.09,.17))
     if key in ('N02','N07','N08','N09','O04','Z01'):
         previous='MixEcho'
         for i in range(1,13):
@@ -32,6 +34,7 @@ def motion(key):
                 g.set(op,AngleZ=lua(p,'m*2.1*sin(a*5)'),Size=g.get(op,'Size').replace('return math.max(.0001,em',p+'return math.max(.0001,em*(1+.035*m*cos(a))'))
             if key=='Z01':
                 angle=(i*17%27)-13
+                g.set(op,**outline('PaperEdge',.06))
                 g.set(op,Font='TKVoice.Font' if i%3==1 else 'TKPen.Font',Style='TKVoice.Style' if i%3==1 else 'TKPen.Style',AngleZ=angle)
                 g.end=previous
                 paper='Paper'+str(i)
@@ -96,7 +99,7 @@ def motion(key):
                 g.mix(g.end,1,back=behind,Center=lua(z,pt('.5+d*'+str(round(.32*math.sin(2.4*i),4)),'.5+d*'+str(round(.4*math.cos(2.4*i),4)))))
         if key=='Z10':
             g.num('Invert','文字の内側を抜く',1,0,1,True)
-            g.pixel('Matte',[c+'*(a1+n4*(1-2*a1))' for c in ['n1','n2','n3']]+['a1+n4*(1-2*a1)'],rgb('InkBase')+['TKVoice.Invert'])
+            g.pixel('Matte',[c+'*(a1+n4*(1-2*a1))' for c in ['n1','n2','n3']]+['a1+n4*(1-2*a1)'],['TKVoice.Invert>0 and '+bg+' or '+fg for bg,fg in zip(rgb('InkBase'),rgb('TKPen'))]+['TKVoice.Invert'])
             return g
         if key=='Z05':
             g.num('GlitchMode','乱れ　0両端 1登場 2退場 3常時',0,0,3,True);g.num('Grain','更新間隔（F）',6,3,24,True)

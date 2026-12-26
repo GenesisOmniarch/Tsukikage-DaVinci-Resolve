@@ -69,7 +69,6 @@ def classic_layout(g,name):
     if name=='追い色':
         for i in range(1,13):
             g.set('FillLetter'+str(i),Center='Letter'+str(i)+'.Center')
-        for k,val in zip(['Red1','Green1','Blue1'],(.23,.843,1)):g.default(k,val,'TKVoice')
     if name=='一字ずつ':
         # Animation speed changes must not allow the last card to disappear before flipping.
         replace_all(g,'local last=sat((b-.11*a)/.07)','local last=sat((1-t)/.074)')
@@ -100,6 +99,59 @@ def clean_readings(g,legacy):
     replace_all(g,'math.min(v and 39 or 46,em*.36)','math.min(v and 49 or 60,em*.39)')
     if legacy:
         g.set('Reading',Center=':local v=TKVoice.Vertical>0 return Point((v and .439 or .5)+TKVoice.OffsetX,(v and .5 or .377)+TKVoice.OffsetY)')
+
+# Earlier graphs shared one color input between the type and the decoration.
+# Leave the original text inputs in place and append controls for the artwork.
+accents={
+    '一字ずつ': ('会話窓の枠色',LAVENDER),
+    'スクロール歌詞一覧': ('罫線・再生バーの色',(.64,.826,.913)),
+    'かな入力と変換': ('下線の色',LAVENDER),
+    '立体押し出し': ('側面の色',LAVENDER),
+    '光の帯': ('反射の色',LAVENDER),
+    'ネオン点灯': ('発光する縁の色',LAVENDER),
+    '二段階リリックモーション': ('輪郭の残像色',LAVENDER),
+}
+
+def split_accents(g,name):
+    # Append new controls only after the existing controls have their stable IDs.
+    if name=='基本・歌詞と読み':
+        for node,key,label in [('Afterimage','InkTrailText','残像の文字色'),('ProofReadout','InkCheck','確認表示の文字色')]:
+            g.palette(key,label,WHITE)
+            g.set(node,**channels(key))
+    if name in accents:
+        label,swatch=accents[name]
+        g.palette('InkDecor',label,swatch)
+        # Keep the face of every Text+ glyph on its editable white swatch.
+        for op,body in g.nodes.items():
+            if 'InkEcho.' not in body:continue
+            if body.startswith('TextPlus '):
+                body=re.sub(r'(?m)^(          (?:Red|Green|Blue)[2-8] = Input .*?)InkEcho\.',r'\g<1>InkDecor.',body)
+            else:
+                body=body.replace('InkEcho.','InkDecor.')
+            g.nodes[op]=body
+    if name in ('音程ガイド','周波数バーと波形'):
+        # The timeline guides have no letters. Keep their warm line color.
+        g.add('LineInk','Background',**shape,**channels(CREAM,'','TopLeft'))
+        for ch,value in zip(('Red','Green','Blue'),CREAM):
+            old=f'SourceOp = "TKPen", Source = "{ch}1"'
+            new=f'SourceOp = "LineInk", Source = "TopLeft{ch}"'
+            g.controls=[line.replace(old,new) for line in g.controls]
+            g.default('TopLeft'+ch,value,'LineInk')
+        g.rename_color('LineInk','ガイド線の色' if name=='音程ガイド' else '波形の開始色')
+        g.rename_color('InkEcho','ノートの色' if name=='音程ガイド' else '波形の終了色')
+        for op,body in g.nodes.items():
+            if not body.startswith('Background '):continue
+            for prev,new in zip(rgb('TKPen'),rgb('LineInk')):
+                body=body.replace(prev,new)
+            g.nodes[op]=body
+    if 'Echo' in g.nodes:
+        g.rename_color('InkEcho',{
+            'スクロール歌詞一覧':'曲名・前後の歌詞の色',
+            '割注':'割注・副題の色',
+            'かな入力と変換':'変換候補・副題の色',
+            '弾む目印':'目印・副題の色',
+            '一字ずつ':'送り記号・副題の色',
+        }.get(name,'副題・残像の色'))
 
 def improve(g,name):
     if name not in affected:return g

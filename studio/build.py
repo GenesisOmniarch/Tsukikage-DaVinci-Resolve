@@ -3,7 +3,7 @@ import zipfile,hashlib,sys,io
 from kit.strokes import draw
 here=Path(__file__).resolve().parent
 prefix='Support/TSUKIKAGE/'
-version='5.5.2'
+version='5.5.3'
 core=('基本・歌詞と読み',)+classic
 kit_names=('audio.py','batch.lua','fairlight.lua','markers.lua','moon.py','notes.py','place.lua','score.py','strokes.py','timeline.py')
 index="""I01 歌詞時刻の取り込み import
@@ -78,8 +78,9 @@ def make(inputs=None):
         if tool:
             inventory.append('\t'.join([k,name,'Support',tool[0]]));continue
         g=improve(create(k,name),name)
+        split_accents(g,name)
         path=f'Edit/{g.cat}/月影/{name}.setting'
-        if name not in core:
+        if name not in core and 'Echo' not in g.nodes:
             g.controls=[c.replace('副題・残像の色','アクセント色') for c in g.controls]
         s=g.render()
         if k=='Z04':s=draw(s,'月')

@@ -1,14 +1,19 @@
 import zipfile,sys
 from pathlib import Path
 from audit import run,stub
-from polish import affected,classic,root
+from polish import affected,root
 base=stub.split('for trial=0,7 do')[0]
-tests="""
+init="""
 local checked=0
 local function close(a,b) assert(math.abs(a-b)<.0001,tostring(a)..' != '..tostring(b)) checked=checked+1 end
 local function frame(n,t)
  E.comp.RenderEnd=n-1 E.time=t cache={}
 end
+local function color(node,r,g,b)
+ close(node.Red1,r) close(node.Green1,g) close(node.Blue1,b)
+end
+"""
+tests=init+"""
 for v=0,1 do
  V.Vertical=v
  for _,n in ipairs({1,2,3,4,6,8,12,18,24,36,48,60,119,240}) do
@@ -51,22 +56,93 @@ for v=0,1 do
    V.LevelMode=0 V.LevelIn=.6 frame(48,3) close(E.Letter1.Size,1.192*a)
  end
 end
+-- Independent customization must still reach the glyphs in both directions.
+for v=0,1 do
+ V.Vertical=v V.ShowRuby=1 V.ShowKana=1 V.Delay=0 V.Emphasis=0 V.Words=0
+ if E.Sweep1 then V.Wipe=1 V.Red1=1 V.Green1=1 V.Blue1=1 end
+ E.TKPen.Red1=.2 E.TKPen.Green1=.3 E.TKPen.Blue1=.4
+ E.InkRead.TopLeftRed=.5 E.InkRead.TopLeftGreen=.6 E.InkRead.TopLeftBlue=.7
+ E.InkRuby.TopLeftRed=.8 E.InkRuby.TopLeftGreen=.9 E.InkRuby.TopLeftBlue=.1
+ frame(120,60)
+ color(E.Main01 or E.Letter1,.2,.3,.4)
+ color(E.Ruby11 or E.Ruby1,.8,.9,.1)
+ if E.Kana01 then
+  V.Red1=.6 V.Green1=.1 V.Blue1=.9
+  local swatch_trail=E.InkTrailText
+  swatch_trail.TopLeftRed=.1 swatch_trail.TopLeftGreen=.4 swatch_trail.TopLeftBlue=.6
+  E.InkCheck.TopLeftRed=.6 E.InkCheck.TopLeftGreen=.7 E.InkCheck.TopLeftBlue=.8
+  color(E.Kana04,.6,.1,.9)
+  color(E.Afterimage,.1,.4,.6)
+  color(E.ProofReadout,.6,.7,.8)
+ end
+ color(E.Kana01 or E.Reading,.5,.6,.7)
+ if E.Sweep1 then
+  color(E.FillLetter1,1,1,1)
+  V.Red1=.6 V.Green1=.1 V.Blue1=.9 V.Wipe=0 V.Words=2
+  E.TKPen.Cuts={Value='1 3 5'} E.TKPen.Cues={Value='0 24 48'}
+  frame(120,28)
+  color(E.Letter1,.2,.3,.4)
+  color(E.Letter3,.6,.1,.9)
+ end
+end
 return tostring(checked)
 """
 
+# Check that changing the fill never overrides the outline or the other speaker.
+palette_tests=init+"""
+local function swatch(node,r,g,b)
+ node.TopLeftRed=r node.TopLeftGreen=g node.TopLeftBlue=b
+end
+local function edged(node)
+ color(node,.2,.3,.4)
+ close(node.Red2,.8) close(node.Green2,.1) close(node.Blue2,.6)
+end
+for v=0,1 do
+ V.Vertical=v
+ E.TKPen.Red1=.2 E.TKPen.Green1=.3 E.TKPen.Blue1=.4
+ frame(72,54)
+ if E.Message1 then
+  swatch(E.ReplyText,.7,.5,.3) swatch(E.ChatEdge,.8,.1,.6)
+  edged(E.Message1) color(E.Message2,.7,.5,.3)
+ elseif E.FrameEdge then
+  swatch(E.FrameEdge,.8,.1,.6) edged(E.Voice1)
+ elseif E.PaperEdge or E.InkDecor then
+  swatch(E.PaperEdge or E.InkDecor,.8,.1,.6) edged(E.Letter1)
+ elseif E.SongText then
+  swatch(E.Ivory,.7,.5,.3) swatch(E.Brass,.1,.6,.8)
+  color(E.SongText,.7,.5,.3) color(E.ArtistText,.1,.6,.8)
+ elseif E.PartName then
+  swatch(E.PartText,.7,.5,.3) color(E.PartName,.7,.5,.3)
+ elseif E.ASCIIInk then
+  swatch(E.ASCIIInk,.7,.5,.3) color(E.Symbol1,.7,.5,.3)
+ elseif E.InkStroke1 then
+  close(E.InkStroke1.TopLeftRed,.2) close(E.InkStroke1.TopLeftGreen,.3) close(E.InkStroke1.TopLeftBlue,.4)
+ else
+  error('Missing color test')
+ end
+end
+return tostring(checked)
+"""
+palettes={
+    'Titles': ('メッセージ画面','漫画のコマ割り','紙片のコラージュ','ネオン点灯','筆順で描く'),
+    'Effects': ('音楽プレイヤー','合唱の立ち絵とパート','文字絵'),
+}
+
+
 def run_tests(bundle):
     with zipfile.ZipFile(bundle) as src:
+        cases=[('Titles',name,tests) for name in affected]
+        for category,names in palettes.items():
+            cases.extend((category,name,palette_tests) for name in names)
         n=0
-        for name in affected:
-         code=src.read('Edit/Titles/月影/'+name+'.setting').decode()
-         try:v=run(base.replace('SCRIPT',code)+tests)
-         except Exception as e:raise RuntimeError(name+' '+str(e)) from None
-         print(name,v)
-         n+=int(v)
+        for category,name,suite in cases:
+            code=src.read(f'Edit/{category}/月影/{name}.setting').decode()
+            try:v=run(base.replace('SCRIPT',code)+suite)
+            except Exception as e:raise RuntimeError(name+' '+str(e)) from None
+            print(name,v)
+            n+=int(v)
         print('Assertions',n)
-
-
-    assert n==11058
+    assert n==11430
 
 
 if __name__=='__main__':

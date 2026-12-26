@@ -87,7 +87,7 @@ def near():
     g.num('PX','反応点 X',.5,0,1);g.num('PY','反応点 Y',.5,0,1)
     g.num('Radius','反応半径',.21,.025,1)
     g.num('Lift','持ち上げ',.035,-.12,.12);g.num('Enlarge','拡大率',.27,0,1)
-    g.palette('Touch','近接色',(.97,.53,.22))
+    g.palette('Touch','近接色',WHITE)
     for i in range(1,13):
         op='Letter'+str(i)
         p=clock+strings+f"""local i={i} local a={{}} for c in TKPen.Original.Value:gmatch(pat) do if not(v and #a>0 and c:match('[a-zA-Z0-9]') and a[#a]:match('^[a-zA-Z0-9]+$')) then a[#a+1]=c end end local n=math.min(12,#a) local d=(i-(n+1)*.5)*math.min(v and 149 or 180,(v and 800 or 1480)/math.max(1,n))*V.SpaceRatio local x=V.OffsetX+(v and 1026 or 960+d)/1920 local y=1+V.OffsetY-(v and 540+d or 500)/1080 local px,py=V.PX,V.PY if V.Scan>0 then px=V.OffsetX+(v and .534 or -.08+1.16*t) py=V.OffsetY+(v and 1.08-t*1.16 or .537) end local w=smooth(1-math.sqrt((x-px)^2+((y-py)*.5625)^2)/V.Radius)*m """
@@ -118,7 +118,7 @@ def board():
     g.num('Lamp','残光の強さ',.28)
     g.default('Transparent',0,'TKVoice')
     g.default('Font','Yu Gothic');g.default('Style','Bold')
-    tint(g,'TKPen',(1,.679,.225));tint(g,'InkBase',(.024,.033,.05))
+    tint(g,'InkBase',(.024,.033,.05))
     g.set('MixEcho',Background=link('EmptyBase'))
     p=clock+'local a=(.5-t)*1.58*m*V.ScrollLED '
     g.end='MixLetter12'
@@ -135,7 +135,7 @@ def board():
 
 def poster():
     g=screen('K04')
-    tint(g,'InkBase',(.044,.073,.123));tint(g,'InkEcho',(.64,.826,.913))
+    tint(g,'InkBase',(.044,.073,.123))
     g.num('Poster','全文ポスター（静止）',0,0,1,True)
     g.num('Cols','段数',2,1,4,True)
     g.num('Tracking','ポスター文字倍率',1,.4,1.35)

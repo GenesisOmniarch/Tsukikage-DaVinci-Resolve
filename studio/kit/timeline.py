@@ -74,7 +74,7 @@ def prepare(song,folder,name='基本・歌詞と読み',preset=None):
         last=f+d
         title=ET.SubElement(gap,'title',ref='r2',name=r['original'],lane='1',offset=tm(f),duration=tm(d),start='0s')
         ET.SubElement(ET.SubElement(title,'text'),'text-style',ref='ts'+str(i)).text=r['original']
-        ET.SubElement(ET.SubElement(title,'text-style-def',id='ts'+str(i)),'text-style',font='Yu Mincho',fontSize='86',fontColor='1 0.96 0.89 1',alignment='center')
+        ET.SubElement(ET.SubElement(title,'text-style-def',id='ts'+str(i)),'text-style',font='Yu Mincho',fontSize='86',fontColor='1 1 1 1',alignment='center')
         title_name=r.get('template',name)
         cfg=fields([{**r,'start':0}])
         if title_name not in ['基本・歌詞と読み','一句ずつ大表示','スクロール歌詞一覧','液状モーフィング','メッセージ画面','語を渡るカメラ']:cfg['LineStarts']=''

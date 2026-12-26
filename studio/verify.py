@@ -8,6 +8,39 @@ name='TSUKIKAGE.drfx'
 import sys
 from privacy import check_container
 def digest(b):return sha256(b).hexdigest()
+def check_colors(text):
+    nodes=dict(re.findall(r'^      (\w+) = (\w+ \{\n.*?^      \},\n)',text,re.M|re.S))
+    swatches={'TKPen','TKVoice','InkRead','InkRuby','InkB','InkCheck','InkTrailText',
+              'ReplyText','Touch','PartText','Ivory','Brass','ASCIIInk'}
+    if 'Echo' in nodes:swatches.add('InkEcho')
+    # Check both the internal tool and the exposed reset value in the Inspector.
+    for key in swatches.intersection(nodes):
+        for channel in ('Red','Green','Blue'):
+            field=channel+'1' if key in ('TKPen','TKVoice') else 'TopLeft'+channel
+            value=re.search(r'^          '+field+r' = Input \{ Value = ([\d.]+),',nodes[key],re.M)
+            assert value and float(value[1])==1,(key,field)
+    colors=re.findall(r'InstanceInput \{ SourceOp = "(\w+)", Source = "((?:TopLeft)?(?:Red|Green|Blue)1?)", ([^\n]+)',text)
+    by_input={}
+    for key,field,description in colors:
+        by_input.setdefault(key,[]).append(field)
+        value=re.search(r'^          '+field+r' = Input \{ Value = ([\d.]+),',nodes[key],re.M)
+        reset=re.search(r'Default = ([\d.]+),',description)
+        assert reset and value and float(reset[1])==float(value[1]),(key,field)
+    for key,fields in by_input.items():
+        expected=['Red1','Green1','Blue1'] if key in ('TKPen','TKVoice') else ['TopLeftRed','TopLeftGreen','TopLeftBlue']
+        assert sorted(fields)==sorted(expected),(key,fields)
+    for key,body in nodes.items():
+        if not body.startswith('TextPlus '):continue
+        for channel in ('Red1','Green1','Blue1'):
+            field=re.search(r'^          '+channel+r' = Input \{ (.*?), \},',body,re.M)
+            assert field is not None,(key,channel)
+            if field[1].startswith('Value = '):
+                assert float(field[1][8:])==1,(key,channel)
+    count=sum(body.startswith('TextPlus ') for body in nodes.values())
+    assert count==text.count(' = TextPlus {')
+    return count,len(by_input)
+
+
 def check(file):
     with zipfile.ZipFile(file) as z:
         assert z.testzip() is None
@@ -15,7 +48,7 @@ def check(file):
         keys=set(z.namelist())
         assert len(keys)==len(z.infolist())==75
         doc=json.loads(z.read(p+'Studio.json'))
-        assert doc['version']=='5.5.2' and (doc['native_titles'],doc['effects'],doc['transitions'],doc['tools'])==(43,8,2,10)
+        assert doc['version']=='5.5.3' and (doc['native_titles'],doc['effects'],doc['transitions'],doc['tools'])==(43,8,2,10)
         table=[line.split('\t') for line in z.read(p+'Index.tsv').decode('utf-8-sig').splitlines()[1:]]
         assert len(table)==len({r[1] for r in table})==63
         counts=Counter(r[2] for r in table)
@@ -46,20 +79,24 @@ def check(file):
         assert source['LICENSE'].startswith(b'MIT License') and doc['version'].encode() in source['studio/guide.md']
         credits=z.read('Edit/Titles/月影/クレジットと終了画面.setting').decode()
         assert credits.count(r'歌唱　Ａ\n作詞　Ｂ\n作曲　Ｃ\n映像　Ｄ')==2
+        node_count=color_count=0
         for k in titles:
             s=z.read(k).decode()
+            nodes,colors=check_colors(s)
+            node_count+=nodes
+            color_count+=colors
             assert re.search(r'\b(Loader|Saver|MediaIn|MediaOut|FileLUT|OFX|Fuse\.) *\{',s) is None
             assert not re.search(r'(?:[A-Z]:[/\\]|\.cube|\.png|\.wav|\.exe|\.py\b|io\.open|dofile\(|os\.execute|https?://)',s)
             if 'Source = "ShowRuby"' in s:
                 assert 'ShowKana = Input { Value = 0,' in s
                 assert ('ShowRuby = Input { Value = '+('1' if Path(k).stem=='基本・歌詞と読み' else '0')+',') in s
                 assert 'SourceOp = "InkRuby", Source = "TopLeftRed"' in s
-                for key,val in zip(('TopLeftRed','TopLeftGreen','TopLeftBlue'),(1,.84,.28)):
-                    assert re.search(f'InkRuby = Background .*?{key} = Input '+r'\{ Value = '+str(val)+',',s,re.S)
+        assert (node_count,color_count)==(1133,250),(node_count,color_count)
+        print('Text+ nodes',node_count,'Inspector color groups',color_count)
         report=json.loads(z.read(p+'Reports/Validation.json'))
         assert set(report)=={Path(k).stem for k in titles}
         print('CRC and contents OK',len(keys),counts,'Lua',sum(report.values()))
-        assert sum(report.values())==964656
+        assert sum(report.values())==968976
     # All atlas indices must survive float16 quantization. Check order across row boundaries.
     count=0
     for cols in (28,55,56,112,192):

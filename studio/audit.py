@@ -27,6 +27,7 @@ def run(text):
 stub=r"""
 local function ctor(t) return t end
 local d=setmetatable({ordered=function() return ctor end},{__index=function() return ctor end})
+d.TextPlus=function(t) t.isText=true return t end
 local f=assert(loadstring('return '..[======[SCRIPT]======]))
 setfenv(f,d)
 local o=f()
@@ -80,6 +81,16 @@ for k,c in pairs(macro.Inputs) do
 end
 assert(tools[macro.Outputs.MainOutput1.SourceOp])
 local V=E.TKVoice
+-- Evaluate every primary fill, including hidden layers, whenever timing or layout changes.
+-- Outline, shadow, background and material inputs remain independently colored.
+local typeNodes={}
+for name,tool in pairs(tools) do
+ if tool.isText then typeNodes[#typeNodes+1]=name end
+end
+local function white(name,field)
+ local value=E[name][field]
+ assert(type(value)=='number' and math.abs(value-1)<1e-8,name..'.'..field..' is not white')
+end
 for trial=0,7 do
  V.Vertical=trial%2
  if trial>=2 then
@@ -102,6 +113,12 @@ for trial=0,7 do
  for _,time in ipairs({0,1,11,26,54,85,119,148,149}) do
   E.time=time cache={}
   for _,a in ipairs(todo) do local z=E[a[1]][a[2]] end
+  for _,id in ipairs(typeNodes) do
+   white(id,'Red1') white(id,'Green1') white(id,'Blue1')
+  end
+  if E.InkStroke1 then
+   white('InkStroke1','TopLeftRed') white('InkStroke1','TopLeftGreen') white('InkStroke1','TopLeftBlue')
+  end
   if E.Tile1 and trial>=2 then
     local head=V.Backwards>0 and 7 or 1
     local tail=8-head

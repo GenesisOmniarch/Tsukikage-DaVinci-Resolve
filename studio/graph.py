@@ -3,6 +3,10 @@ import json,re,math
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
 base=Path(__file__).resolve().parent/'base'
+WHITE=(1,1,1)
+# Decorative swatches are independent of the initial text fill.
+LAVENDER=(.78824,.69804,.98824)
+CREAM=(1,.96471,.91765)
 def q(x):return json.dumps(x,ensure_ascii=False)
 def link(op,port='Output'):return (op,port)
 def expr(v):
@@ -28,6 +32,9 @@ class Graph:
         self.nodes=dict(re.findall(r'^      (\w+) = (\w+ \{\n.*?^      \},\n)',s,re.M|re.S))
         self.id=200;self.cat='Titles'
         if light:
+            # In a minimal graph InkEcho has no subtitle layers, only accents.
+            for channel,value in zip(('Red','Green','Blue'),LAVENDER):
+                self.default('TopLeft'+channel,value,'InkEcho')
             self.nodes={k:v for k,v in self.nodes.items() if k in ['TKPen','TKVoice','InkBase','InkRead','InkRuby','InkEcho','TKNight','EmptyBase','MixBase']}
             self.end='MixBase'
             self.hide('KanaRight','ReadRight','RubyRight','SpaceRatio','AlignColumn','Reading','Rubies','LineStarts','ShowRuby','ShowKana','KanaScale','RubyScale')
@@ -52,6 +59,11 @@ class Graph:
         tail='INPS_DefaultText' if isinstance(val,str) else 'INP_Default'
         self.nodes[op]=re.sub(r'(^          '+k+r' = \{ LINKS_Name.*?'+tail+r' = )(".*?"|[-.\d]+),',lambda m:m[1]+q(val)+',',self.nodes[op],flags=re.M)
         self.controls=[re.sub(r'Default = [\d.-]+,','Default = '+q(val)+',',x) if f'SourceOp = "{op}", Source = "{k}"' in x else x for x in self.controls]
+    def rename_color(self,op,label):
+        field='Red1' if op in ('TKPen','TKVoice') else 'TopLeftRed'
+        key=f'SourceOp = "{op}", Source = "{field}", '
+        self.controls=[re.sub(r'Name = "[^"]*"',lambda _: 'Name = '+q(label),line)
+                       if key in line else line for line in self.controls]
     def user(self,op,k,title,spec):
         self.nodes[op]=self.nodes[op].replace('UserControls = ordered() {\n','UserControls = ordered() {\n'+f'          {k} = {{ LINKS_Name = "{title}", {spec}, INP_Passive = false, ICS_ControlPage = "Controls", }},\n',1)
     def num(self,k,title,val=0,lo=0,hi=1,integer=False):

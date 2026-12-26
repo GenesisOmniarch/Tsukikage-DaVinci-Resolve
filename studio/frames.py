@@ -4,22 +4,24 @@ def manga():
     g=Graph(light=True)
     g.default('Original','まぶたを閉じて\n君を探した\n夜が明ける。')
     g.default('Vertical',1,'TKVoice')
-    tint(g,'TKPen',(.045,.04,.063));tint(g,'InkBase',(.99,.967,.91));tint(g,'InkEcho',(.91,.234,.143))
+    tint(g,'InkBase',(.99,.967,.91));tint(g,'InkEcho',(.91,.234,.143))
     g.num('Gutter','枠線の太さ',.008,.002,.016)
     g.num('Caption','セリフ枠を表示',1,0,1,True)
     g.num('Turn','順に開く',1,0,1,True)
+    g.palette('FrameEdge','枠と文字の縁',(.045,.04,.063))
     # Transparent windows for V1. Tokyo-style right to left reading order.
     boxes=[(.761,.5,.416,.91),(.282,.733,.47,.444),(.282,.267,.47,.444)]
     for j,(x,y,w,h) in enumerate(boxes):
         p=clock+strings+f"local k={j} local line=split(TKPen.Original.Value)[k+1] or '' local n=math.max(1,#chars(line)) local a=V.Turn>0 and smooth((t-k*.285)*10*m) or 1 local size=math.min(.028,(v and (k==0 and .362 or .171) or .344)/n)*V.MainScale "
-        for l,(d,c) in enumerate([(.004,'InkBase'),(.004,'TKPen')]):
+        for l,(d,c) in enumerate([(.004,'InkBase'),(.004,'FrameEdge')]):
             decor(g,'Edge'+str(j)+str(l),x,y,w+d,h+d*1.7778,c,1,Solid=0,BorderWidth='TKVoice.Gutter*'+str(.95 if l==0 else .45))
         decor(g,'Shutter'+str(j),x,y,w,h,'InkBase',lua(p,'1-a'))
-        for l,(d,c) in enumerate([(.0036,'TKPen'),(0,'InkBase')]):
+        for l,(d,c) in enumerate([(.0036,'FrameEdge'),(0,'InkBase')]):
             tag='Balloon'+str(j)+str(l)
             g.rect(tag,.5,.5,lua(p,f'(v and size*1.7 or size*n+.033)+{d}'),lua(p,f'(v and size*n*1.84+.05 or size*3.2)+{d*1.77}'),c,lua(p,"line~='' and a*V.Caption or 0"),CornerRadius=.27)
             g.set(tag+'Mask',Center=lua(p,pt(f'{x}+(v and {w*.37} or 0)+V.OffsetX',f'{y}+(v and 0 or {h*.325})+V.OffsetY')))
         g.mix(g.label('Voice'+str(j),lua(p,'Text(vt(line))'),lua(p,'size'),lua(p,pt(f'{x}+(v and {w*.37} or 0)+V.OffsetX',f'{y}+(v and 0 or {h*.325})+V.OffsetY'))),lua(p,'a*V.Caption'))
+        g.set('Voice'+str(j),**outline('FrameEdge',.068))
         decor(g,'Mark'+str(j),x-w*.435,y-h*.5+.038,.032,.008,'InkEcho',lua(p,'a'))
     return g
 
@@ -57,7 +59,8 @@ def ensemble():
     g.num('ShadowLevel','待機時の明るさ',.48,.1,1)
     g.num('LabelOn','パートを表示',1,0,1,True)
     g.text('Role','パート名','VOCAL',1)
-    g.palette('PartInk','パート色',(.97,.74,.33))
+    g.palette('PartInk','パートの線の色',(.97,.74,.33))
+    g.palette('PartText','パート名の色',WHITE)
     p=clock+'local w=1/V.Count local x=(math.min(V.Seat,V.Count)-.5)*w local a=(V.Solo==0 or V.Solo==V.Seat) and 1 or 0 '
     g.set('InA',Center=lua(p,pt('x+V.Pan','.5+V.Rise')),Size='TKVoice.PortraitScale')
     g.fx('PartGain','BrightnessContrast',Gain=lua(p,'a+(1-a)*V.ShadowLevel'))
@@ -67,7 +70,7 @@ def ensemble():
     for tag,y,h,c,amount in [('Foot',.116,.075,'InkBase','V.LabelOn*.81'),('Cue',.074,.006,'PartInk','V.LabelOn*a')]:
         g.rect(tag,.5,y,lua(p,'w*.76'),h,c,lua(p,amount))
         g.set(tag+'Mask',Center=lua(p,pt('x',y)))
-    g.mix(g.label('PartName','Text(TKPen.Role.Value)',.018,lua(p,pt('x','.116')),'TKPen',Font='=Yu Gothic',Style='=Bold'),lua(p,'V.LabelOn*(.55+a*.45)'))
+    g.mix(g.label('PartName','Text(TKPen.Role.Value)',.018,lua(p,pt('x','.116')),'PartText',Font='=Yu Gothic',Style='=Bold'),lua(p,'V.LabelOn*(.55+a*.45)'))
     return g
 
 def photos():
@@ -118,7 +121,7 @@ def ascii_ink():
     g.num('Across','横の文字数',88,28,192,True)
     g.num('Strength','文字絵の濃さ',1)
     g.num('Negative','明暗を反転',0,0,1,True)
-    g.palette('ASCIIInk','文字色',(.709,.922,1))
+    g.palette('ASCIIInk','文字色',WHITE)
     g.palette('ASCIIPaper','紙色',(.025,.065,.094))
     # Build a glyph atlas entirely from Text+. Every pixel samples the glyph selected by cell luminance.
     g.end='EmptyBase'

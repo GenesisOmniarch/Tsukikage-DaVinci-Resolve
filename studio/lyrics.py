@@ -29,7 +29,7 @@ def typeset(key):
     g.default('Original',samples[key][0]);g.default('Reading',samples[key][1])
     g.default('Style','Bold' if key in ('A10','A08') else 'Demibold')
     if key in ('A10','A08'):g.default('Font','Yu Gothic')
-    color(g,'InkBase',(.012,.023,.076));color(g,'TKPen',(.995,.992,.975))
+    color(g,'InkBase',(.012,.023,.076))
     if key in ('B16','B19'):g.hide('Delay')
     else:g.num('EntryFrames','演出の長さ (F)',24 if key!='B10' else 16,1,150,True)
     pre=geom
@@ -125,8 +125,8 @@ def player():
     g.show('TKVoice','Transparent','背景透過','Default = 0, ')
     g.default('Transparent',0,'TKVoice')
     g.palette('Night','背景色',(.01,.018,.061))
-    g.palette('Ivory','曲名・記号の色',(1,.988,.959))
-    g.palette('Brass','アーティストの色',(.94,.783,.491))
+    g.palette('Ivory','曲名・記号の色',WHITE)
+    g.palette('Brass','アーティストの色',WHITE)
     g.palette('Elapsed','再生バーの色',(1,.97,.92))
     g.end='EmptyBase';g.mix('Night','1-TKVoice.Transparent')
     # Square at full clip height x .648, cropped from the original video.

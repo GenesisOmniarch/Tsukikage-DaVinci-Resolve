@@ -45,7 +45,10 @@ def check_tools(out,kit):
     print('Input OK')
     demo=out/prefix/'Demo';song=json.loads((demo/'song.json').read_bytes())
     prepare(song,folder,'二段階リリックモーション')
-    assert len(ET.parse(folder/'Lyrics.fcpxml').findall('.//title'))==8
+    exported=ET.parse(folder/'Lyrics.fcpxml')
+    assert len(exported.findall('.//title'))==8
+    styled=exported.findall('.//text-style-def/text-style')
+    assert len(styled)==8 and all(v.attrib.get('fontColor')=='1 1 1 1' for v in styled)
     for f in list(folder.glob('*.comp'))+list(folder.glob('*.setting')):
         run("local function id(x) return x end local e=setmetatable({ordered=function() return id end},{__index=function() return id end}) local f=assert(loadstring('return '..[====["+f.read_text('utf8')+"]====])) setfenv(f,e) local s=f() assert(s.Tools) return 'ok'")
     for f in list(kit.glob('*-console.txt'))+[folder/'place-console.txt']:run('assert(loadstring([====['+f.read_text('utf8')+"]====])) return 'ok'")

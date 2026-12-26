@@ -8,7 +8,7 @@ def basic():
     for k,l in [('Trans','訳詞'),('Roman','ローマ字'),('Chords','コード名'),('Parts','パート順（例 ABBA）')]:g.text(k,l)
     g.num('LineMode','行配置　0一行 1交互 2先読み',0,0,2,True)
     g.num('BX','Bの左右',0,-.45,.45);g.num('BY','Bの上下',0,-.45,.45)
-    g.palette('InkB','パートB',(.35,.84,1))
+    g.palette('InkB','パートB',WHITE)
     g.palette('InkEdge','内縁',(.07,.08,.17));g.palette('InkOuter','外縁',(.92,.64,.44))
     g.num('EdgesCount','縁の数',0,0,2,True);g.num('Shade','影　0切 1通常 2長い影',0,0,2,True)
     g.num('Canvas','画面比　0自動 1縦長 2正方形',0,0,2,True);g.num('Safe','SNS安全領域を表示',0,0,1,True)

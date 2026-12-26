@@ -58,6 +58,10 @@ def screen(key):
         g.default('Original','今、どこ？\n駅のそば\n月が出てる\n会いに行くよ')
     if key=='O02':
         g.palette('InkBubble','相手の吹き出し',(.12,.22,.35))
+        g.palette('ReplyText','自分の文字色',WHITE)
+        g.palette('ChatEdge','文字の縁',(.035,.052,.105))
+        g.rename_color('TKPen','相手の文字色')
+        g.rename_color('InkEcho','自分の吹き出し')
         for i in range(5):
             p=rows+f"local k=j-{i} local a=L[k] or '' local side=k%2==0 and 1 or -1 local z=(1-smooth(u*5))*m local d={i}-z local w=math.min(.56,.085+.032*#chars(a)) local x=v and .22+d*.162 or .5+side*(.365-w/2) local y=v and .5-side*(.345-w*.53) or .215+d*.182 "
             vis=lua(p,"a~='' and sat(4-d)*sat(1+d) or 0")
@@ -65,7 +69,7 @@ def screen(key):
             col=[lua(p,'side==1 and '+c+' or '+b) for c,b in zip(rgb('InkEcho'),rgb('InkBubble'))]
             g.rect(name,.5,.5,lua(p,'v and .104 or w'),lua(p,'v and w*1.06 or .133'),col,vis,CornerRadius=.28)
             g.set(name+'Mask',Center=lua(p,pt('x','y')))
-            g.mix(g.label('Message'+str(i),lua(p,'Text(vt(a))'),lua(p,'V.MainScale*math.min(v and .023 or .034,(v and .269 or .484)/math.max(1,#chars(a)))'),lua(p,pt('x','y')),[lua(p,'side==1 and '+c+' or '+b) for c,b in zip(rgb('InkBase'),rgb('TKPen'))]),vis)
+            g.mix(g.label('Message'+str(i),lua(p,'Text(vt(a))'),lua(p,'V.MainScale*math.min(v and .023 or .034,(v and .269 or .484)/math.max(1,#chars(a)))'),lua(p,pt('x','y')),[lua(p,'side==1 and '+c+' or '+b) for c,b in zip(rgb('ReplyText'),rgb('TKPen'))],**outline('ChatEdge',.064)),vis)
     if key=='N10':
         for i in range(-2,3):
             p=rows+f"local k=j+({i}) local a=L[k] or '' local z=smooth((u-.52)/.48)*(j<n and 1 or 0) local h=(k-j-z) local phi=(j+z)*2.4 local r=cos(k*2.4)-cos(j*2.4)*(1-z)-cos((j+1)*2.4)*z local x=.5+(v and r*.25 or .69*h) local y=.5+(v and -.82*h or r*.34) "
@@ -74,7 +78,7 @@ def screen(key):
         g.num('BPM','テンポ',120,30,300);g.num('Rate','フレームレート',24,1,120);g.num('Count','予告の拍数',4,1,12,True)
         g.text('Ends','行の終了（F）','');g.default('LineStarts','72 168 264 360')
         p=rows+"local e=nums(TKPen.Ends.Value) local a=0 for k=1,#T-1 do if T[k]>f and (k==1 or f>=(e[k-1] or T[k]-V.Count*60*V.Rate/V.BPM)) then a=T[k]-f break end end local b=math.ceil(a*V.BPM/(60*V.Rate)) "
-        g.mix(g.label('Cue',lua(p,"Text(vt(b>V.Count and '間奏 '..math.ceil(a/V.Rate) or string.rep('● ',b)..string.rep('○ ',V.Count-b)))"),'TKVoice.MainScale*.043',pt('.5+TKVoice.OffsetX','.5+TKVoice.OffsetY'),'InkEcho'),lua(p,'a>0 and 1 or 0'))
+        g.mix(g.label('Cue',lua(p,"Text(vt(b>V.Count and '間奏 '..math.ceil(a/V.Rate) or string.rep('● ',b)..string.rep('○ ',V.Count-b)))"),'TKVoice.MainScale*.043',pt('.5+TKVoice.OffsetX','.5+TKVoice.OffsetY'),'TKPen'),lua(p,'a>0 and 1 or 0'))
     if key=='K08':
         g.text('Notes','開始F 尺F MIDI番号（1音1行）','0 18 60\n20 25 64\n45 12 62\n60 38 67\n100 45 65')
         g.num('Window','表示区間（F）',135,30,600);g.num('BasePitch','中央のノート',64,0,127,True)
